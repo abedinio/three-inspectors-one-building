@@ -276,7 +276,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n==null?'—':Number(n).toLocaleString('en-CA');
-const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+// Canvas can't parse light-dark(); resolve each variable to a plain rgb() through a probe element.
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
 const bars=(el,rows,max,color,dec=0,suf='')=>{$(el).innerHTML=rows.map(([k,v,c])=>`<div class="bar" title="${esc(k)}: ${Number(v).toFixed(dec)}${suf}"><span>${esc(k)}</span><span class="t"><i style="width:${(100*v/max).toFixed(1)}%;background:${c||color}"></i></span><span class="v">${Number(v).toFixed(dec)}${suf}</span></div>`).join('')};
 
 let B=[],sel=null,W=null,proj=null,pts=[];
