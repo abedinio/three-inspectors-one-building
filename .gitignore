@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+# raw downloads are recreated by src/01_download.py (address_points.csv is 183 MB)
+data/raw/
+# private application drafts (contain contact details)
+docs/application_answers.md
+docs/submission.md

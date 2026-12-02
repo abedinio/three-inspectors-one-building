@@ -1,0 +1,42 @@
+{
+  "rentsafe_eval_rows": 7159,
+  "rentsafe_year_evaluated_bad_values": [
+    "202510"
+  ],
+  "rentsafe_registered": 3611,
+  "registered_without_2023_eval": 14,
+  "match_methods": {
+    "exact": 3605,
+    "nearest_30m": 5,
+    "fuzzy_street": 1
+  },
+  "match_rate": 1.0,
+  "fire_rows": 133315,
+  "fire_threads_multi_geoid": 1,
+  "fire_inspections": 52088,
+  "fire_inspections_linked_to_rentsafe": 25014,
+  "fire_link_methods": {
+    "none": 27074,
+    "geoid": 23542,
+    "address": 1254,
+    "geoid_range": 176,
+    "address_range": 42
+  },
+  "fire_geoid_in_address_points": 0.9664336738612797,
+  "health_rows": 563,
+  "health_admin_rows_dropped": 17,
+  "health_rows_missing_geoid": 120,
+  "health_missing_geoid_recovered_by_address": 120,
+  "health_cases": 517,
+  "health_cases_linked_to_rentsafe": 274,
+  "health_orders": 2,
+  "health_orders_linked_to_rentsafe": 2,
+  "flag_thresholds": {
+    "low_rentsafe_score_max": 81.60000000000002,
+    "fire_violations_since2023_min": 15.0
+  },
+  "buildings_in_shared_sites": 128,
+  "buildings": 3611,
+  "buildings_with_eval": 3597,
+  "other_geoids": 4498
+}

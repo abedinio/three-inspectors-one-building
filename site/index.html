@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Inspectors, One Building</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a newspaper graphics desk writing about public records; calm, exact, neutral about owners and staff.
+   IDEA: an inspection docket. Every building has a file with three stamp boxes: bylaw, fire, health.
+   PICTURE: the city drawn from its own ward lines, each rental building a dot weighted by how many stamps it carries.
+   COLOUR and TYPE: white paper and deep ink; blue, orange and aqua name the three systems and nothing else; signal red only for "all three". Barlow Condensed (signage) over Source Sans 3.
+   LAYOUT: title band, then the map and docket side by side, then six findings, each led by its result. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121316);--paper:light-dark(#f4f3f0,#1b1c20);--ink:light-dark(#16181d,#ececec);--muted:light-dark(#5f6168,#a3a5ab);
+--rule:light-dark(#d9d8d4,#34363b);--rs:light-dark(#257de0,#338ced);--fire:light-dark(#f47230,#e76624);--health:light-dark(#00b894,#00a888);
+--n0:light-dark(#cdc8be,#4a4740);--n1:light-dark(#8c857a,#8f897f);--n2:light-dark(#2d2a26,#e2ddd3);--n3:#e4002b;--ward:light-dark(#c9c9c9,#3c3e44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,7vw,84px);letter-spacing:-.01em}h2{font-size:clamp(30px,3.6vw,44px);max-width:22ch;margin-bottom:14px}h3{font-size:22px;margin-bottom:6px}
+p{max-width:68ch;margin:0 0 14px}.muted{color:var(--muted)}.small{font-size:14px}
+header.band{border-top:10px solid var(--ink);padding-bottom:18px}
+.kicker{font-size:15px;color:var(--muted);margin-bottom:10px}
+.dek{font-size:clamp(19px,2vw,23px);max-width:46ch;margin-top:14px}
+.stamps{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:15px;border:2px solid currentColor;padding:3px 10px;border-radius:3px}
+.chip i{width:10px;height:10px;border-radius:50%;background:currentColor}
+.c-rs{color:var(--rs)}.c-fire{color:var(--fire)}.c-health{color:var(--health)}
+.hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start;padding-top:8px}
+.fig{position:relative;min-height:340px}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+#map{min-height:clamp(360px,52vw,600px);background:var(--paper);border-radius:4px;cursor:crosshair}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend b{display:inline-block;border-radius:50%}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:6px 9px;border-radius:3px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:2}
+.docket{border:2px solid var(--ink);border-radius:4px;padding:16px;background:var(--bg)}
+.search{position:relative;margin-bottom:14px}
+.search label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.search input{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:2px solid var(--rule);border-radius:3px;background:var(--bg);color:var(--ink)}
+.search input:focus{outline:3px solid var(--rs);outline-offset:1px;border-color:var(--ink)}
+#sugg{position:absolute;left:0;right:0;top:100%;background:var(--bg);border:2px solid var(--ink);border-top:0;z-index:3;display:none;max-height:300px;overflow:auto}
+#sugg button{display:block;width:100%;text-align:left;font:inherit;font-size:15px;padding:10px 12px;min-height:44px;background:none;border:0;border-bottom:1px solid var(--rule);color:var(--ink);cursor:pointer}
+#sugg button:hover,#sugg button:focus{background:var(--paper);outline:none}
+.d-addr{font-family:"Barlow Condensed",sans-serif;font-size:32px;font-weight:700;line-height:1}
+.d-meta{font-size:14px;color:var(--muted);margin:6px 0 12px}
+.box{border-top:1px solid var(--rule);padding:10px 0 8px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px}
+.box .lbl{font-weight:700;font-size:15px}.box .lbl small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.flag{display:inline-block;font-size:13px;font-weight:700;padding:1px 7px;border-radius:2px;margin-bottom:3px}
+.flag.on{background:var(--ink);color:var(--bg)}.flag.off{border:1px solid var(--rule);color:var(--muted)}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:28px;font-weight:700;line-height:1}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);margin-top:28px}
+.figs div{padding:14px 16px 4px 0;border-right:1px solid var(--rule);margin-right:16px}.figs div:last-child{border:0}
+.figs strong{display:block;font-family:"Barlow Condensed",sans-serif;font-size:clamp(36px,4vw,52px);line-height:1}
+.figs span{font-size:15px;color:var(--muted);display:block;max-width:26ch}
+section.band{border-top:1px solid var(--rule)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.bars{display:grid;gap:6px;margin:8px 0 6px}
+.bar{display:grid;grid-template-columns:var(--lw,84px) minmax(0,1fr) 58px;gap:8px;align-items:center;font-size:15px}
+.bar .t{height:18px;background:var(--paper);border-radius:0 3px 3px 0;position:relative}
+.bar .t i{position:absolute;inset:0 auto 0 0;border-radius:0 4px 4px 0}
+.bar .v{text-align:right;font-weight:600}
+.bar:hover .t i{filter:brightness(1.12)}
+.seg{display:flex;height:42px;border-radius:3px;overflow:hidden;gap:2px;margin:10px 0}
+.seg div{display:flex;align-items:center;padding:0 10px;font-weight:700;font-size:15px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--muted);border-bottom:2px solid var(--ink);padding:6px 8px;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:6px 8px;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:14px 0}
+.pair div{border-left:4px solid var(--rule);padding-left:12px}
+details{border-top:1px solid var(--rule);padding:12px 0}summary{cursor:pointer;font-weight:600;min-height:32px}
+.note{font-size:14px;color:var(--muted);max-width:80ch}
+footer.band{background:var(--ink);color:var(--bg)}footer a{color:inherit}
+a{color:var(--rs)}
+@media(max-width:900px){.hero,.two{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div:nth-child(2){border:0}}
+@media(max-width:600px){.pair{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:minmax(0,1fr)}.figs div{border-right:0;border-bottom:1px solid var(--rule)}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.bar .t i{transition:width .7s cubic-bezier(.2,.7,.2,1)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="kicker">Toronto Open Data Awards 2026 · Open Data Analysis · By Mohammad Amin Abedini</div>
+  <h1>Three Inspectors, One Building</h1>
+  <p class="dek">Toronto inspects apartment buildings through three separate systems. Do they agree about which buildings have problems, and what falls through the gaps?</p>
+  <div class="stamps"><span class="chip c-rs"><i></i>RentSafeTO bylaw evaluations</span><span class="chip c-fire"><i></i>Fire Code inspections</span><span class="chip c-health"><i></i>Public health investigations</span></div>
+</div></header>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="fig" id="map" role="img" aria-label="Map of 3,597 RentSafeTO buildings, coloured by how many of the three inspection systems flag each one. Use the search box to read any building's record."><canvas id="cv"></canvas><div id="tip"></div></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <aside class="docket" aria-live="polite">
+      <div class="search"><label for="q">Look up a building</label>
+        <input id="q" type="search" autocomplete="off" placeholder="Type a street address, e.g. 500 Dawes">
+        <div id="sugg" role="listbox"></div></div>
+      <div id="card"><p class="muted small">Loading 3,597 building records…</p></div>
+    </aside>
+  </div>
+  <div class="figs">
+    <div><strong>3,597</strong><span>evaluated rental buildings, holding 328,384 units, joined across all three systems</span></div>
+    <div><strong>8</strong><span>buildings flagged by all three systems, including 500 Dawes Rd</span></div>
+    <div><strong>63%</strong><span>of buildings flagged by Fire or Health score 90 or higher on RentSafeTO</span></div>
+    <div><strong>47%</strong><span>of public health investigations happened in highrises outside RentSafeTO</span></div>
+  </div>
+</div></div>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Why this matters now</h2>
+    <p>In March 2026 Toronto City Council adopted EX29.14, “Cracking Down on Bad Landlords.” It asks for a public database of rental buildings with repeated complaints and for better coordination between City divisions. Public Health and Toronto Fire Services are named among them. Complaints about pests and mould at 500 Dawes Rd were a major reason for the motion.</p>
+    <p>Each division already publishes its own inspection records as open data. Nobody has lined them up building by building. This project does, and reports where the systems agree and where they don’t.</p>
+  </div>
+  <div>
+    <h3>How a building gets a flag</h3>
+    <div class="pair" style="grid-template-columns:minmax(0,1fr)">
+      <div style="border-color:var(--rs)"><b>RentSafeTO:</b> latest evaluation score of 81 or lower, the bottom 10% (360 buildings).</div>
+      <div style="border-color:var(--fire)"><b>Fire:</b> 15 or more Fire Code violations since January 2023 (the top 10%), or any case sent to enforcement proceedings (417 buildings).</div>
+      <div style="border-color:var(--health)"><b>Health:</b> at least one Toronto Public Health hazard investigation, May 2024 to May 2026 (189 buildings).</div>
+    </div>
+    <p class="note">The thresholds are a choice. The results hold when they move: see the robustness note under Methods.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>The systems agree on average, but rarely on the same building</h2>
+  <div class="two">
+    <div>
+      <p>Grouped by RentSafeTO score, the pattern is what you would hope for. Buildings scoring 75 or lower average 79 Fire Code violations per 1,000 units since 2023. Buildings scoring 96 or higher average 45. Health investigations fall from 1.3 to 0.45 per 1,000 units.</p>
+      <h3 class="c-fire" style="color:var(--ink)">Fire Code violations per 1,000 units, 2023–2026</h3>
+      <div class="bars" id="b-fire"></div>
+      <h3 style="margin-top:18px">Health investigations per 1,000 units, 2024–2026</h3>
+      <div class="bars" id="b-health"></div>
+      <p class="note">Grouped by the building’s latest RentSafeTO score.</p>
+    </div>
+    <div>
+      <p>Building by building, the signal is faint. The rank correlation between a building’s score and its fire violations per unit is −0.01. Of the 360 lowest-scoring buildings, 287 have no fire or health flag at all.</p>
+      <p>With building size held constant, a low RentSafeTO score raises the odds of a fire flag about 2.3 times and of a health investigation about 1.7 times. Fire and health flags go together about 1.6 times more often than chance.</p>
+      <h3>How many systems flag each building</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Systems flagging</th><th class="n">Buildings</th><th class="n">Expected if unrelated</th><th class="n">Units</th></tr></thead><tbody id="t-n"></tbody></table></div>
+      <p class="note">“Expected” is the count you would see if the three flags were independent. Twice as many buildings as expected are flagged by two systems, and about four times as many by all three. The overlap is real but small.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Most buildings with fire or health problems score well on RentSafeTO</h2>
+  <div class="two">
+    <div>
+      <p>Of the 545 buildings flagged by Fire or Public Health, 342 have a RentSafeTO score of 90 or more. Those 342 buildings hold 64,671 homes. They account for 57% of all health investigations in RentSafeTO buildings and 49% of fire cases sent to enforcement.</p>
+      <div class="seg" role="img" aria-label="63 percent of fire- or health-flagged buildings score 90 or higher; 37 percent score below 90"><div style="flex:62.8;background:var(--rs);color:#fff">Score 90+ · 63%</div><div style="flex:37.2;background:var(--paper)">Below 90 · 37%</div></div>
+      <p>Some of this disagreement is by design. RentSafeTO officers score common areas: lobbies, hallways, stairwells, garbage rooms, grounds and building records. They do not enter units. Mould, bed bugs and poor indoor air are usually reported from inside a unit. Fire inspectors check fire doors, alarms and records that a bylaw evaluation touches only lightly. A building can have clean, well-kept halls and still have serious problems behind its doors.</p>
+      <p>The practical point for EX29.14: a public list built from RentSafeTO scores alone would miss most of the buildings that the other two divisions are already acting on.</p>
+    </div>
+    <div>
+      <h3>Buildings scoring 90+ with an active fire or health record</h3>
+      <p class="note">Listed by fire enforcement cases, then health investigations. These are records of inspections, not findings of fault. Health investigations are mostly complaint-driven and many are still open.</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>Address</th><th class="n">Score</th><th class="n">Fire violations</th><th class="n">Enforcement</th><th class="n">Health</th></tr></thead><tbody id="t-blind"></tbody></table></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Flags concentrate in Toronto Centre and the tower neighbourhoods</h2>
+    <p>Counted by homes rather than buildings, a quarter of the RentSafeTO units in Toronto Centre are in buildings flagged by two or more systems. Don Valley East and York South-Weston follow.</p>
+    <p>Across the 112 neighbourhoods with at least 1,000 RentSafeTO units, the share of homes in multi-flag buildings rises with the share of renter households (Spearman ρ = 0.34) and falls with median household income (ρ = −0.32). Health investigations per unit follow income the same way (ρ = −0.32). Fire violations per unit do not track either (ρ ≈ 0).</p>
+    <h3 style="margin-top:20px">Neighbourhoods with the highest share of units in multi-flag buildings</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Neighbourhood</th><th class="n">Units</th><th class="n">In 2+ flag buildings</th><th class="n">Median household income</th></tr></thead><tbody id="t-nb"></tbody></table></div>
+  </div>
+  <div>
+    <h3>Share of RentSafeTO units in buildings flagged by 2+ systems, by ward</h3>
+    <div class="bars" id="b-ward" style="--lw:170px"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Size and ownership type predict a record more than the score does</h2>
+  <div class="two">
+    <div>
+      <p>Bigger buildings have more of everything, so every comparison here is per unit or controls for size. With size and age held constant, TCHC buildings have 5.4 times the odds of a health investigation that private buildings have, and social housing 3.6 times. TCHC buildings also have about 1.5 times the fire violations.</p>
+      <p>That is not simply “worse buildings.” Fire inspected 96% of TCHC buildings since 2023, against 61% of private ones. Tenants in social housing may also be more likely to know how to reach Public Health. More looking produces more records.</p>
+      <p>Age matters less than expected. Buildings from 2000 or later score about 4.6 points higher than 1970s stock. The 1960s towers carry about 20% more fire violations than the 1970s stock.</p>
+      <p>Holding size, age and type constant, a building scoring 10 points lower on RentSafeTO has about 1.3 times the fire violations and 1.55 times the odds of a health investigation. The score carries information. It just isn’t enough on its own.</p>
+    </div>
+    <div>
+      <div class="scroll"><table class="stack"><thead><tr><th>Ownership type</th><th class="n">Buildings</th><th class="n">Avg. score</th><th class="n">Fire violations / 1,000 units</th><th class="n">Health / 1,000 units</th><th class="n">Fire-inspected since 2023</th></tr></thead><tbody id="t-type"></tbody></table></div>
+      <details><summary>Property management companies with 15 or more evaluated buildings</summary>
+        <p class="note">Owner-reported names from the registration data, lightly standardized. 87% of buildings report one. Rates are per 1,000 units and raw counts are shown beside them. Larger portfolios get inspected more, and a company’s buildings vary widely. Treat this as a starting point for questions, not a ranking.</p>
+        <div class="scroll"><table><thead><tr><th>Company</th><th class="n">Bldgs</th><th class="n">Units</th><th class="n">Avg. score</th><th class="n">Score ≤81</th><th class="n">Fire viol.</th><th class="n">/1,000</th><th class="n">Health</th><th class="n">/1,000</th></tr></thead><tbody id="t-mgmt"></tbody></table></div>
+      </details>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>The common-area pest score doesn’t see bed bugs</h2>
+    <p>Bed bugs are the most common reason Public Health opens a file in a RentSafeTO building: 45% of investigations. In the 91 evaluated buildings with a bed bug investigation, 95.6% had received RentSafeTO’s best possible “common area pests” score. Across all buildings the figure is 96.5%. The pest control log item tells the same story.</p>
+    <p>Statistically the score and bed bug investigations are unrelated (odds ratio 1.3, p = 0.56). This is not a failure by evaluators. Bed bugs live in units and mattresses, not lobbies. It does mean the pest item cannot stand in for in-unit infestations.</p>
+  </div>
+  <div>
+    <h3>Share given the top common-area pest score (3 of 3)</h3>
+    <div class="bars" style="--lw:190px">
+      <div class="bar"><span>All evaluated buildings</span><span class="t"><i style="width:96.5%;background:var(--rs)"></i></span><span class="v">96.5%</span></div>
+      <div class="bar"><span>Buildings with a bed bug investigation</span><span class="t"><i style="width:95.6%;background:var(--health)"></i></span><span class="v">95.6%</span></div>
+    </div>
+    <p class="note">Bed bug complaints and bed bug inquiries combined. Investigations from May 2024 to May 2026.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Half of fire cases close within 80 days; one in five takes over six months</h2>
+    <p>Since 2023, 10,979 fire inspections in residential properties found at least one violation. The median case took 80 days from opening to closing. In 18% it took more than 180 days, and 1.7% went to enforcement proceedings.</p>
+    <p>Cases in RentSafeTO buildings closed faster (median 69 days) than in other residential properties (93 days). Among RentSafeTO buildings, the lowest-scoring group sent 4.1% of fire cases to enforcement, against 0.6% for the highest.</p>
+    <p class="note">The City publishes only closed fire cases, so long cases opened recently are still missing. That is why 2026 looks fast. Year-on-year medians fell from 142 days for cases opened in 2020 to 85 days in 2025.</p>
+  </div>
+  <div>
+    <h3>Days from open to close, fire inspections with violations, 2023–2026</h3>
+    <div class="bars" id="b-days" style="--lw:100px"></div>
+    <h3 style="margin-top:18px">Most common violations since 2023</h3>
+    <div class="bars" id="b-viol" style="--lw:230px"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Half the problem sits outside RentSafeTO</h2>
+    <p>RentSafeTO covers purpose-built rentals with three or more storeys and ten or more units. Fire and Public Health also inspect condominiums, co-ops, care homes and smaller rentals. Since 2023, Fire inspected 3,134 highrise addresses. 1,757 of them (56%) are not RentSafeTO buildings, and those addresses account for 55% of highrise violations.</p>
+    <p>The same is true for health. 243 of 517 health investigations (47%) are at addresses outside RentSafeTO. The mix is different there: fewer bed bugs (15% against 45%) and more indoor sanitation cases (20% against 8%). Renters in condominium units fall into this gap. A rental database built on RentSafeTO would not see them.</p>
+  </div>
+  <div>
+    <h3>Health investigation types, inside and outside RentSafeTO</h3>
+    <div class="bars" id="b-hz" style="--lw:150px"></div>
+    <div class="legend"><span><b style="width:12px;height:12px;background:var(--health)"></b>RentSafeTO buildings</span><span><b style="width:12px;height:12px;background:var(--n1)"></b>Other addresses</span></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Methods, and what this data can’t tell you</h2>
+    <p><b>Joining the systems.</b> Fire and Public Health records carry a GEO_ID. It matches the <i>ADDRESS_POINT_ID</i> in the City’s Address Points dataset for 97% of fire records and 97% of health records, which confirms they are the same key. RentSafeTO has no GEO_ID, so its addresses were standardized (street types, ranges such as “181-183”, letter suffixes) and matched to Address Points. Where Toronto repeats a street name, the candidate nearest the RentSafeTO coordinate wins. A spatial fallback takes the nearest point within 30 m.</p>
+    <p><b>Match rate.</b> All 3,611 registered buildings matched: 3,605 by exact address, 5 by the 30 m fallback and 1 by fuzzy street name. A hand check of 50 matches, including every non-exact one, found 50 correct: 44 to the building’s own point and 6 to the right site where Address Points has no separate point. The first version of the matcher got 3 of those 50 wrong. Two picked an imprecise point 50 to 110 m away, and one picked a 150 Rosemount Ave on a different street of the same name, 6.9 km away. That bug was fixed before any results were produced. 128 buildings share an address point with a neighbour, such as complexes registered as several buildings. Dropping them leaves the results unchanged.</p>
+    <p><b>Sanity check.</b> 500 Dawes Rd, the building behind EX29.14, comes up flagged by all three systems. It scored 53, among the four lowest of 3,597. It has 37 fire violations since 2023, with three cases sent to enforcement, and a 2026 mould investigation.</p>
+  </div>
+  <div>
+    <p><b>Complaint bias.</b> 93% of health investigations began with a complaint. More records can mean more tenants willing and able to complain, not worse conditions. Fire inspections mix routine and complaint visits too.</p>
+    <p><b>Health data is new and thin.</b> The health dataset covers May 2024 to May 2026. 352 of its 517 cases are from 2026, which points to a change in recording rather than a surge. 93% are still marked “Under Investigation”. The separate hazard orders table holds only 2 orders, both in RentSafeTO buildings. Inspector names appear in that table and are not used or shown anywhere in this project.</p>
+    <p><b>Fire data includes only closed cases,</b> so recent and long-running cases are under-counted.</p>
+    <p><b>Robustness.</b> Moving the low-score cut-off between the bottom 5% and 20% and the fire cut-off between the top 20% and 5% keeps every RentSafeTO–health odds ratio between 1.3 and 1.7. The RentSafeTO–fire ratio ranges from 1.0 to 2.2: weak at a loose fire cut-off and stronger at a strict one.</p>
+    <p><b>Data quirks found.</b> In the hazard orders metadata, the LATITUDE and LONGITUDE descriptions are swapped, though the values are correct. One evaluation has YEAR EVALUATED recorded as “202510”. 14 registered buildings have no evaluation since 2023.</p>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap two">
+  <div>
+    <h2 style="color:inherit">Open data, open method</h2>
+    <p>Sources, all from Toronto’s Open Data portal (open.toronto.ca), downloaded 2 December 2026: Residential Fire Inspection Results, Apartment Building Evaluation (2023–current), Apartment Building Registration, Highrise Residential Health Hazards, Address Points, City Wards, Neighbourhoods and Neighbourhood Profiles (2021). Contains information licensed under the Open Government Licence – Toronto.</p>
+  </div>
+  <div>
+    <p>The full pipeline is written in Python (pandas, geopandas, rapidfuzz and statsmodels). It produces the joined building-level table, one row per RentSafeTO building with every flag and count, so anyone can reuse it: <a href="buildings_joined.csv">buildings_joined.csv</a>. Code and documentation: <a href="https://github.com/abedinio/three-inspectors-one-building">github.com/abedinio/three-inspectors-one-building</a>.</p>
+    <p class="small" style="opacity:.75">By Mohammad Amin Abedini. An independent analysis, not produced or endorsed by the City of Toronto. Inspection records are not findings of fault.</p>
+  </div>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null?'—':Number(n).toLocaleString('en-CA');
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const bars=(el,rows,max,color,dec=0,suf='')=>{$(el).innerHTML=rows.map(([k,v,c])=>`<div class="bar" title="${esc(k)}: ${Number(v).toFixed(dec)}${suf}"><span>${esc(k)}</span><span class="t"><i style="width:${(100*v/max).toFixed(1)}%;background:${c||color}"></i></span><span class="v">${Number(v).toFixed(dec)}${suf}</span></div>`).join('')};
+
+let B=[],sel=null,W=null,proj=null,pts=[];
+const sizes=[2.2,3.2,4.6,7],cols=()=>[css('--n0'),css('--n1'),css('--n2'),css('--n3')];
+const names=['No system','One system','Two systems','All three systems'];
+
+function legend(){$('#legend').innerHTML=names.map((n,i)=>`<span><b style="width:${sizes[i]*2+2}px;height:${sizes[i]*2+2}px;background:${cols()[i]}"></b>${n} (${fmt(B.filter(b=>b.n===i).length)})</span>`).join('')+'<span>Grey lines: wards</span>'}
+
+function draw(){
+  const box=$('#map'),cv=$('#cv'),w=box.clientWidth,h=box.clientHeight,dpr=devicePixelRatio||1;
+  cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  if(!W)return;
+  const k=Math.cos(43.7*Math.PI/180),x0=-79.64,x1=-79.11,y0=43.58,y1=43.86,pad=14;
+  const s=Math.min((w-2*pad)/((x1-x0)*k),(h-2*pad)/(y1-y0));
+  const ox=(w-(x1-x0)*k*s)/2,oy=(h-(y1-y0)*s)/2;
+  proj=(lon,lat)=>[ox+(lon-x0)*k*s,oy+(y1-lat)*s];
+  g.strokeStyle=css('--ward');g.lineWidth=1;
+  for(const f of W.features){const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
+    for(const p of polys)for(const r of p){g.beginPath();r.forEach(([a,b],i)=>{const[x,y]=proj(a,b);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.stroke()}}
+  const C=cols(),bg=css('--paper');pts=[];
+  for(let n=0;n<4;n++)for(const b of B){if(b.n!==n||b.lat==null)continue;const[x,y]=proj(b.lon,b.lat);pts.push([x,y,b]);
+    g.beginPath();g.arc(x,y,sizes[n]*(w<520?.8:1),0,7);g.fillStyle=C[n];g.fill();if(n>=2){g.lineWidth=1.5;g.strokeStyle=bg;g.stroke()}}
+  if(sel&&sel.lat!=null){const[x,y]=proj(sel.lon,sel.lat);g.beginPath();g.arc(x,y,11,0,7);g.lineWidth=2.5;g.strokeStyle=css('--ink');g.stroke()}
+}
+const near=(mx,my)=>{let best=null,d=144;for(const p of pts){const dd=(p[0]-mx)**2+(p[1]-my)**2;if(dd<=d){d=dd;best=p}}return best};
+
+function card(b){
+  sel=b;draw();
+  const f=x=>x?'<span class="flag on">■ Flagged</span>':'<span class="flag off">□ Not flagged</span>';
+  $('#card').innerHTML=`<div class="d-addr">${esc(b.address)}</div>
+  <div class="d-meta">${esc(b.ward_name)} · ${esc(b.neighbourhood||'')}<br>${esc(b.property_type)} · ${fmt(b.units)} units${b.year_built?` · built ${esc(Math.round(b.year_built))}`:''}</div>
+  <div class="box"><div class="lbl c-rs">RentSafeTO<small>bylaw</small></div><div>${f(b.flag_rentsafe)}<div><span class="big">${fmt(b.score)}</span> / 100 latest score</div><div class="small muted">Evaluated ${esc(b.eval_date)}</div></div></div>
+  <div class="box"><div class="lbl c-fire">Fire<small>since 2023</small></div><div>${f(b.flag_fire)}<div><span class="big">${fmt(b.fire_violations_since2023)}</span> violations in ${fmt(b.fire_inspections_since2023)} closed inspections</div><div class="small muted">${b.fire_enforcement_since2023?fmt(b.fire_enforcement_since2023)+' sent to enforcement proceedings':'No enforcement proceedings'}${b.fire_median_days_to_close!=null?' · median '+fmt(b.fire_median_days_to_close)+' days to close':''}</div></div></div>
+  <div class="box"><div class="lbl c-health">Health<small>2024–2026</small></div><div>${f(b.flag_health)}<div><span class="big">${fmt(b.health_cases)}</span> hazard investigation${b.health_cases===1?'':'s'}</div><div class="small muted">${esc(b.health_hazard_types||'None recorded')}</div></div></div>
+  <p class="note" style="margin-top:8px">Records of inspections, not findings of fault. Management: ${esc(b.management_company||'not reported')}.</p>`;
+}
+
+const q=$('#q'),sg=$('#sugg');
+q.addEventListener('input',()=>{const t=q.value.trim().toLowerCase();if(t.length<2){sg.style.display='none';return}
+  const m=B.filter(b=>b.address.toLowerCase().includes(t)).slice(0,8);
+  sg.innerHTML=m.length?m.map(b=>`<button type="button" role="option" data-i="${B.indexOf(b)}">${esc(b.address)} <span class="muted small">· ${esc(b.ward_name)}</span></button>`).join(''):'<p class="small muted" style="padding:10px 12px;margin:0">No RentSafeTO building matches. Condos and buildings under three storeys are not in RentSafeTO.</p>';
+  sg.style.display='block'});
+sg.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;card(B[+t.dataset.i]);sg.style.display='none';q.value=B[+t.dataset.i].address});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const t=sg.querySelector('button');t&&t.click()}if(e.key==='Escape')sg.style.display='none'});
+
+const mp=$('#map'),tip=$('#tip');
+mp.addEventListener('mousemove',e=>{const r=mp.getBoundingClientRect(),p=near(e.clientX-r.left,e.clientY-r.top);
+  if(!p){tip.style.opacity=0;return}const b=p[2];tip.textContent=`${b.address} · ${names[b.n].toLowerCase()} flagging`;
+  tip.style.left=Math.min(p[0]+12,r.width-tip.offsetWidth-4)+'px';tip.style.top=(p[1]-34)+'px';tip.style.opacity=1});
+mp.addEventListener('mouseleave',()=>tip.style.opacity=0);
+mp.addEventListener('click',e=>{const r=mp.getBoundingClientRect(),p=near(e.clientX-r.left,e.clientY-r.top);if(p)card(p[2])});
+const ro=new ResizeObserver(draw);ro.observe(mp);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{draw();legend()});
+new MutationObserver(()=>{draw();legend()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+Promise.all(['buildings.json','wards.json','summary.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()}))).then(([bd,wd,S])=>{
+  B=bd.rows.map(r=>{const o={};bd.cols.forEach((c,i)=>o[c]=r[i]);o.n=o.n_systems_flagging;return o});W=wd;legend();
+  card(B.find(b=>/^500 Dawes/i.test(b.address))||B[0]);
+  const band=S.q1.by_score_band;
+  bars('#b-fire',band.map(r=>[r.score_band,r.fire_violations_per_1000_units]),85,'var(--fire)');
+  bars('#b-health',band.map(r=>[r.score_band,r.health_cases_per_1000_units]),1.4,'var(--health)',2);
+  $('#t-n').innerHTML=['0','1','2','3'].map((k,i)=>{const r=S.q1.n_systems[k];return`<tr><td>${names[i]}</td><td class="n">${fmt(r.observed)}</td><td class="n">${fmt(Math.round(r.expected_if_independent))}</td><td class="n">${fmt(r.units)}</td></tr>`}).join('');
+  const blind=B.filter(b=>b.score>=90&&(b.flag_fire||b.flag_health)).sort((a,b)=>b.fire_enforcement_since2023-a.fire_enforcement_since2023||b.health_cases-a.health_cases||b.fire_violations_since2023-a.fire_violations_since2023).slice(0,12);
+  $('#t-blind').innerHTML=blind.map(b=>`<tr><td>${esc(b.address)}</td><td class="n">${fmt(b.score)}</td><td class="n">${fmt(b.fire_violations_since2023)}</td><td class="n">${fmt(b.fire_enforcement_since2023)}</td><td class="n">${fmt(b.health_cases)}</td></tr>`).join('');
+  const wd2=[...S.q3_wards].sort((a,b)=>b.pct_units_flagged_2plus-a.pct_units_flagged_2plus);
+  bars('#b-ward',wd2.map(r=>[r.name,r.pct_units_flagged_2plus,'var(--ink)']),30,'var(--ink)',1,'%');
+  $('#t-nb').innerHTML=S.q3_top_nbhd.slice(0,8).map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${fmt(r.units)}</td><td class="n">${r.pct_units_flagged_2plus.toFixed(1)}%</td><td class="n">$${fmt(r.median_hh_income)}</td></tr>`).join('');
+  $('#t-type').innerHTML=Object.entries(S.q4_by_type).map(([k,r])=>`<tr><td>${esc({PRIVATE:'Private','SOCIAL HOUSING':'Social housing',TCHC:'TCHC'}[k]||k)}</td><td class="n">${fmt(r.buildings)}</td><td class="n">${r.mean_score}</td><td class="n">${r.fire_violations_per_1000_units}</td><td class="n">${r.health_cases_per_1000_units}</td><td class="n">${r.pct_with_fire_inspection_since2023}%</td></tr>`).join('');
+  $('#t-mgmt').innerHTML=[...S.q4_mgmt].sort((a,b)=>a.management_company.localeCompare(b.management_company)).map(r=>`<tr><td>${esc(r.management_company)}</td><td class="n">${fmt(r.buildings)}</td><td class="n">${fmt(r.units)}</td><td class="n">${r.mean_score_unit_weighted}</td><td class="n">${fmt(r.low_score_buildings)}</td><td class="n">${fmt(r.fire_violations)}</td><td class="n">${r.fire_violations_per_1000_units}</td><td class="n">${fmt(r.health_cases)}</td><td class="n">${r.health_cases_per_1000_units}</td></tr>`).join('');
+  bars('#b-days',Object.entries(S.q6_days_dist),40,'var(--fire)',1,'%');
+  const tv=Object.entries(S.q6.top_violation_types_since2023).slice(0,6);bars('#b-viol',tv,tv[0][1],'var(--fire)');
+  const hm=S.other.hazard_mix,keys=['Bed Bug','Mould','Indoor Air Quality','Indoor Sanitation','Adverse Environmental Conditions','Asbestos'];
+  $('#b-hz').innerHTML=keys.map(k=>[['rentsafe','var(--health)'],['outside_rentsafe','var(--n1)']].map(([s,c],j)=>`<div class="bar" title="${esc(k)}"><span>${j?'':esc(k.replace('Adverse Environmental Conditions','Adverse conditions'))}</span><span class="t"><i style="width:${(100*hm[s][k]/50).toFixed(1)}%;background:${c}"></i></span><span class="v">${hm[s][k].toFixed(0)}%</span></div>`).join('')).join('<div style="height:6px"></div>');
+}).catch(err=>{$('#card').innerHTML='<p class="small">The building data did not load ('+esc(err.message)+'). Reload the page to try again.</p>'});
+}
+</script>
+</body>
+</html>

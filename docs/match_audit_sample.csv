@@ -1,0 +1,51 @@
+stratum,RSN,address,method,geoid,matched_ap_address,match_dist_m,site_n_buildings,fire_inspections_2017on,health_cases,fire_addresses_linked,verdict,reviewer_note
+non_exact,4155779,11 DUNBLOOR RD,nearest_30m,20089385.0,5191 Dundas St W,0.0001852408437752,1,15,0,5191 Dundas St W,correct_site,Corner building: RentSafeTO coordinate sits on the 5191 Dundas St W point; fire inspects under that address.
+non_exact,4317592,3017 B QUEEN ST E,nearest_30m,14607108.0,3017 Queen St E,0.0004527708556767,7,2,0,3017 Queen St E,correct_site,"Lettered block in a 7-RSN complex; Address Points has no lettered points, so all blocks share the parent point."
+non_exact,4317588,3015 A QUEEN ST E,nearest_30m,20063028.0,3015 Queen St E,0.0004035651310128,7,0,0,,correct_site,Lettered block; shares parent point 3015 Queen St E.
+non_exact,4317594,3017 G QUEEN ST E,nearest_30m,14607108.0,3017 Queen St E,0.0004527708556767,7,0,0,,correct_site,Lettered block; shares parent point 3017 Queen St E.
+non_exact,4153774,5 DE SAVERY CRES,fuzzy_street,8947517.0,5 De-Savery Cres,0.0003144500493219,1,1,0,5 De-Savery Cres,correct,Hyphen difference only (De Savery / De-Savery).
+non_exact,4317589,3015 F QUEEN ST E,nearest_30m,20063028.0,3015 Queen St E,0.0004035651310128,7,0,0,,correct_site,Lettered block; shares parent point 3015 Queen St E.
+risky_exact,4155991,11 ARLETA AVE,exact,20064631.0,11 Arleta Ave,0.0005660038805159,2,17,0,11 Arleta Ave,correct,First matcher version picked the 7-11 range point 111 m away; fixed by nearest-candidate rule.
+risky_exact,4333863,2877 A ELLESMERE RD,exact,14077636.0,2877A Ellesmere Rd,0.0004492422659548,1,14,0,2877 Ellesmere Rd,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+risky_exact,4156468,10 GORDONRIDGE PL,exact,6674320.0,10 Gordonridge Pl,0.0006313862922979,2,28,0,10 Gordonridge Pl,correct,Own point; complex sibling shares range point.
+risky_exact,4293577,57 WIDDICOMBE HILL BLVD,exact,14235136.0,53-57 Widdicombe Hill Blvd,0.0004578625236538,2,18,0,57 Widdicombe Hill Blvd,correct,Range point 53-57 Widdicombe Hill Blvd.
+risky_exact,4268878,85 GILDER DR,exact,14190744.0,31-85 Gilder Dr,8.827386284279298,2,1,1,85 Gilder Dr,correct,Range point 31-85 Gilder Dr shared with sibling building.
+risky_exact,4153619,846-850 BROADVIEW AVE,exact,14200721.0,846 Broadview Ave,,1,0,0,,correct,No RentSafeTO coordinate; matched low end of 846-850 range.
+risky_exact,4156607,30 AURORA CRT,exact,11034221.0,20-30 Aurora Crt,0.0001480862048097,2,10,0,30 Aurora Crt,correct,Range point 20-30 Aurora Crt shared with sibling building.
+risky_exact,4156650,138 BERRY RD,exact,30012762.0,138 Berry Rd,0.0004407720233505,2,0,0,,correct,First matcher version picked the 134-138 range point 52 m away; fixed.
+risky_exact,4155189,5 A JASPER AVE,exact,8210983.0,5A Jasper Ave,0.0003371895536555,1,0,0,,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+risky_exact,4237447,85-95 THORNCLIFFE PARK DR,exact,14188550.0,85-95 Thorncliffe Park Dr,92.1889788847433,2,0,0,,correct_site,Range address for a two-building complex; matched point is the complex range point 92 m from the RentSafeTO coordinate.
+risky_exact,4154377,933-937 WILSON AVE,exact,8731337.0,933 Wilson Ave,,1,4,0,933 Wilson Ave | 935 Wilson Ave | 937 Wilson Ave,correct,"No RentSafeTO coordinate; fire records at 933, 935 and 937 all linked."
+risky_exact,4156289,4752 DUNDAS ST W,exact,9340381.0,4752 Dundas St W,28.08078813278039,3,0,0,,correct,"28 m: large lot, point at frontage."
+risky_exact,4154485,3036-3050 BATHURST ST,exact,14188721.0,3036-3050 Bathurst St,,2,11,0,3036 Bathurst St,correct,No RentSafeTO coordinate; range point matches exactly.
+risky_exact,4155152,150 ROSEMOUNT AVE,exact,9941035.0,150 Rosemount Ave,0.9899136488729232,1,1,0,150 Rosemount Ave,correct,First matcher version picked a 150 Rosemount Ave point 6.9 km away (duplicate street name across former municipalities); fixed.
+random_exact,4154964,118 VAUGHAN RD,exact,75236.0,118 Vaughan Rd,0.0005616159995289,1,1,0,118 Vaughan Rd,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4152698,806 KENNEDY RD,exact,2917658.0,806 Kennedy Rd,0.0003572579473128,1,5,0,806 Kennedy Rd,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4153905,30 THELMA AVE,exact,877025.0,30 Thelma Ave,0.0006615654318527,1,0,0,,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4155083,7 NASHVILLE AVE,exact,68841.0,7 Nashville Ave,0.9890156286573218,1,0,0,,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4153977,668 ROSELAWN AVE,exact,861737.0,668 Roselawn Ave,0.0007119340500745,1,12,0,668 Roselawn Ave,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4155067,65 DYNEVOR RD,exact,7226045.0,65 Dynevor Rd,0.9895913777039144,1,8,0,65 Dynevor Rd,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4329043,24 ROSSEAU RD,exact,557714.0,24 Rosseau Rd,0.0005160631472837,1,0,0,,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4153148,1289 DUNDAS ST W,exact,2695742.0,1289 Dundas St W,0.0004272003373697,1,19,0,1289 Dundas St W,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4154275,25 DUNCANWOODS DR,exact,10410819.0,25 Duncanwoods Dr,0.0006449957676713,1,11,0,25 Duncanwoods Dr,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4288792,2401 QUEEN ST E,exact,7683927.0,2401 Queen St E,0.0006921667975446,1,1,0,2401 Queen St E,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4153784,107 REDPATH AVE,exact,7324031.0,107 Redpath Ave,0.0003788087318481,1,1,0,107 Redpath Ave,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4154920,1264 YORK MILLS RD,exact,579035.0,1264 York Mills Rd,0.9904104222490074,1,17,0,1264 York Mills Rd,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4155548,21 PARK BLVD,exact,9109435.0,21 Park Blvd,0.0003952169829352,1,12,0,21 Park Blvd,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4152851,3275 SHEPPARD AVE E,exact,10180018.0,3275 Sheppard Ave E,0.0004194308725291,1,17,0,3275 Sheppard Ave E,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4155633,6 REPLIN RD,exact,7062878.0,6 Replin Rd,0.0004962666905045,1,3,0,6 Replin Rd,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4156664,4301 KINGSTON RD,exact,12786484.0,4301 Kingston Rd,0.0002070959058285,1,35,3,4301 Kingston Rd,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4153460,25 ELM ST,exact,10906700.0,25 Elm St,0.0002436600577868,1,12,0,25 Elm St,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4153586,510 ONTARIO ST,exact,7640369.0,510 Ontario St,0.9884900439833132,1,0,0,,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4153037,240 DUNN AVE,exact,8168554.0,240 Dunn Ave,0.0005009161386696,1,1,0,240 Dunn Ave,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4153903,316 LONSDALE RD,exact,7273278.0,316 Lonsdale Rd,0.0003684940884335,1,1,0,316 Lonsdale Rd,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4154870,25 ECCLESTON DR,exact,510851.0,25 Eccleston Dr,0.9897002315769974,1,0,0,,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4152832,51 TRAILRIDGE CRES,exact,9216974.0,51 Trailridge Cres,0.000555161195005,1,11,0,51 Trailridge Cres,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4155099,60 CLEARVIEW HTS,exact,55855.0,60 Clearview Hts,0.0006530253465424,1,0,0,,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,5371444,46 TWENTY SECOND ST,exact,1040395.0,46 Twenty Second St,0.0004220120115317,1,0,0,,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4155712,44 VALLEY WOODS RD,exact,14258244.0,44 Valley Woods Rd,0.0006805372499532,1,24,0,44 Valley Woods Rd,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4155659,75 TANDRIDGE CRES,exact,13496246.0,75 Tandridge Cres,0.0002434241436002,1,46,0,75 Tandridge Cres,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4155294,2655 BLOOR ST W,exact,988228.0,2655 Bloor St W,0.0003937373251065,1,0,0,,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4155928,41 WARRENDER AVE,exact,14203132.0,41 Warrender Ave,0.0002546682414978,1,12,0,41 Warrender Ave,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,4167680,259 SUMACH ST,exact,14209382.0,259 Sumach St,0.0002947664579414,1,6,0,259 Sumach St,correct,"Exact address, point within 1 m of RentSafeTO coordinate."
+random_exact,5568604,5 ZAPPACOSTA DR,exact,30140094.0,5 Zappacosta Dr,,1,9,0,5 Zappacosta Dr,correct,No RentSafeTO coordinate; exact address.

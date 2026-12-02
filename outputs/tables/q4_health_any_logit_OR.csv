@@ -1,0 +1,10 @@
+,coef,ci_low,ci_high,p
+Intercept,0.0001,0.0,0.0004,0.0
+"C(age_band, Treatment('1970s'))[T.pre1960]",1.8738,0.9849,3.5649,0.0557
+"C(age_band, Treatment('1970s'))[T.1960s]",1.345,0.8757,2.066,0.1758
+"C(age_band, Treatment('1970s'))[T.1980_99]",0.994,0.564,1.7518,0.9835
+"C(age_band, Treatment('1970s'))[T.2000plus]",0.584,0.2744,1.2433,0.163
+"C(age_band, Treatment('1970s'))[T.unknown]",1.9912,0.2027,19.5573,0.5546
+"C(ptype, Treatment('PRIVATE'))[T.SOCIAL_HOUSING]",3.6013,1.8765,6.9115,0.0001
+"C(ptype, Treatment('PRIVATE'))[T.TCHC]",5.4255,3.6513,8.0618,0.0
+log_units,3.4257,2.7007,4.3452,0.0
